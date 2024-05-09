@@ -1,0 +1,144 @@
+import React, { useEffect, useState } from 'react'
+
+import PropTypes from 'prop-types'
+
+import { useSelector, useDispatch } from 'react-redux'
+
+import {
+  CButton,
+  CCard,
+  CCardBody,
+  CCol,
+  CDropdown,
+  CDropdownItem,
+  CDropdownMenu,
+  CDropdownToggle,
+  CRow,
+  CTable,
+  CTableBody,
+  CTableDataCell,
+  CTableHead,
+  CTableHeaderCell,
+  CTableRow,
+} from '@coreui/react'
+import CIcon from '@coreui/icons-react'
+import { cilTrash, cilPencil } from '@coreui/icons'
+import AddNewsModalForm from 'src/components/addNewsModalForm/AddNewsModalForm'
+import { fetchNews } from 'src/redux/slices/newsSlice'
+import WaitingSpinner from 'src/components/waitingSpinner/WaitingSpinner'
+
+const items = [
+  {
+    title: 'title',
+    content: 'content',
+  },
+  {
+    title: 'title',
+    content: 'content',
+  },
+  {
+    title: 'title',
+    content: 'content',
+  },
+  {
+    title: 'title',
+    content: 'content',
+  },
+]
+
+const News = () => {
+  const [isAddNewsModalOpen, setIsAddNewsModalOpen] = useState(false)
+  const [currNewsId, setCurrNewsId] = useState(null)
+
+  const { news, status } = useSelector((state) => state.news)
+
+  const dispatch = useDispatch()
+
+  useEffect(() => {
+    dispatch(fetchNews())
+  }, [])
+
+  const onOpenAddNewsModal = (id) => {
+    setCurrNewsId(id)
+    setIsAddNewsModalOpen(true)
+  }
+
+  const handleCloseAddNewsModal = () => {
+    setIsAddNewsModalOpen(false)
+  }
+
+  const content =
+    status === 'idle' ? (
+      <Content handleModalOpen={(id) => onOpenAddNewsModal(id)} items={news} />
+    ) : null
+
+  const loading = status === 'loading' ? <WaitingSpinner isTableSpinner colSpan={3} /> : null
+
+  return (
+    <>
+      <CRow>
+        <CCol xs>
+          <CCard className="mb-4">
+            <CCardBody>
+              <CTable align="middle" className="mb-0 border" hover responsive>
+                <CTableHead className="text-nowrap">
+                  <CTableRow>
+                    <CTableHeaderCell className="bg-body-tertiary">Имя</CTableHeaderCell>
+                    <CTableHeaderCell className="bg-body-tertiary text-end">
+                      <CButton onClick={() => onOpenAddNewsModal()} color="dark" className="me-1">
+                        Добавить
+                      </CButton>
+                    </CTableHeaderCell>
+                  </CTableRow>
+                </CTableHead>
+                <CTableBody>
+                  {content}
+                  {loading}
+                </CTableBody>
+              </CTable>
+            </CCardBody>
+          </CCard>
+        </CCol>
+      </CRow>
+      <AddNewsModalForm
+        currNewId={currNewsId}
+        isOpen={isAddNewsModalOpen}
+        handleClose={handleCloseAddNewsModal}
+      />
+    </>
+  )
+}
+
+const Content = ({ items, handleModalOpen }) => {
+  return (
+    <>
+      {items.map((item, index) => (
+        <CTableRow v-for="item in tableItems" key={index}>
+          <CTableDataCell>
+            <div>{item.title}</div>
+          </CTableDataCell>
+          <CTableDataCell className="text-end">
+            <CDropdown as="div" variant="btn-group">
+              <CDropdownToggle color="dark">Действие</CDropdownToggle>
+              <CDropdownMenu>
+                <CDropdownItem onClick={() => handleModalOpen(item.id)} as="button">
+                  <CIcon icon={cilPencil} /> Изменить новость
+                </CDropdownItem>
+                <CDropdownItem as="button">
+                  <CIcon icon={cilTrash} /> Удалить
+                </CDropdownItem>
+              </CDropdownMenu>
+            </CDropdown>
+          </CTableDataCell>
+        </CTableRow>
+      ))}
+    </>
+  )
+}
+
+Content.propTypes = {
+  items: PropTypes.array,
+  handleModalOpen: PropTypes.func,
+}
+
+export default News

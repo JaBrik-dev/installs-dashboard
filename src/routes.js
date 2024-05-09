@@ -42,6 +42,21 @@ const CoreUIIcons = React.lazy(() => import('./views/icons/coreui-icons/CoreUIIc
 const Flags = React.lazy(() => import('./views/icons/flags/Flags'))
 const Brands = React.lazy(() => import('./views/icons/brands/Brands'))
 
+// Users
+const Users = React.lazy(() => import('./views/users/Users'))
+
+// tariffs
+const Tariffs = React.lazy(() => import('./views/tariffs/Tariffs'))
+
+// tariffs
+const Orders = React.lazy(() => import('./views/orders/Orders'))
+
+// news
+const News = React.lazy(() => import('./views/news/News'))
+
+// promotions
+const Promotions = React.lazy(() => import('./views/promotions/Promotions'))
+
 // Notifications
 const Alerts = React.lazy(() => import('./views/notifications/alerts/Alerts'))
 const Badges = React.lazy(() => import('./views/notifications/badges/Badges'))
@@ -94,6 +109,11 @@ const routes = [
   { path: '/notifications/badges', name: 'Badges', element: Badges },
   { path: '/notifications/modals', name: 'Modals', element: Modals },
   { path: '/notifications/toasts', name: 'Toasts', element: Toasts },
+  { path: '/users', name: 'Users', element: Users },
+  { path: '/tariffs', name: 'Tariffs', element: Tariffs },
+  { path: '/orders', name: 'Orders', element: Orders },
+  { path: '/news', name: 'News', element: News },
+  { path: '/promotions', name: 'Promotions', element: Promotions },
   { path: '/widgets', name: 'Widgets', element: Widgets },
 ]
 

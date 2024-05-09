@@ -1,0 +1,158 @@
+import PropTypes from 'prop-types'
+
+import React from 'react'
+
+import { Formik } from 'formik'
+import * as Yup from 'yup'
+
+import {
+  CButton,
+  CModalFooter,
+  CModalBody,
+  CForm,
+  CCol,
+  CFormLabel,
+  CFormSelect,
+  CFormInput,
+  CFormFeedback,
+  CFormTextarea,
+} from '@coreui/react'
+
+const UniversalForm = ({ formFields, onSubmit }) => {
+  const initialValues = formFields.reduce((acc, { key, value }) => ({ ...acc, [key]: value }), {})
+
+  const validationSchema = formFields.reduce((acc, { key, type }) => {
+    const errMsg = 'Обязательное поле'
+
+    let schema
+
+    switch (type) {
+      case 'email':
+        schema = Yup.string()
+          .email('Invalid email')
+          .required(errMsg)
+          .typeError('Должно быть строкой.')
+        break
+      case 'number':
+        schema = Yup.number().required(errMsg).typeError('Должно быть числом.')
+        break
+      case 'date':
+        schema = Yup.date().required(errMsg).typeError('Должно быть датой.')
+        break
+      default:
+        schema = Yup.string().required(errMsg).typeError('Должно быть строкой.')
+        break
+    }
+
+    return { ...acc, [key]: schema }
+  }, {})
+
+  return (
+    <Formik
+      initialValues={initialValues}
+      validationSchema={Yup.object().shape(validationSchema)}
+      onSubmit={(values, { setSubmitting }) => {
+        onSubmit(values)
+        setSubmitting(false)
+      }}
+    >
+      {({ values, errors, touched, handleChange, handleBlur, handleSubmit, isSubmitting }) => (
+        <>
+          <CModalBody>
+            <CForm>
+              {formFields.map(({ label, key, type, options }) => {
+                let input
+
+                switch (type) {
+                  case 'textArea':
+                    input = (
+                      <CFormTextarea
+                        id={key}
+                        name={key}
+                        type={type}
+                        value={values[key]}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        invalid={touched[key] && !!errors[key]}
+                        valid={!errors[key] && touched[key]}
+                        rows={5}
+                      />
+                    )
+                    break
+                  case 'select':
+                    input = (
+                      <CFormSelect
+                        id={key}
+                        name={key}
+                        value={values[key]}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        invalid={touched[key] && !!errors[key]}
+                        valid={!errors[key] && touched[key]}
+                      >
+                        <option value="">Выберите...</option>
+                        {options.map(({ value, label }) => (
+                          <option key={value} value={value}>
+                            {label}
+                          </option>
+                        ))}
+                      </CFormSelect>
+                    )
+                    break
+                  default:
+                    input = (
+                      <CFormInput
+                        id={key}
+                        name={key}
+                        type={type}
+                        value={values[key]}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        invalid={touched[key] && !!errors[key]}
+                        valid={!errors[key] && touched[key]}
+                      />
+                    )
+                    break
+                }
+
+                return (
+                  <CCol key={key}>
+                    <CFormLabel htmlFor={key}>{label}</CFormLabel>
+                    {input}
+                    <CFormFeedback invalid>{touched[key] && errors[key]}</CFormFeedback>
+                  </CCol>
+                )
+              })}
+            </CForm>
+          </CModalBody>
+
+          <CModalFooter>
+            <CButton onClick={handleSubmit} color="dark" disabled={isSubmitting}>
+              Сохранить
+            </CButton>
+          </CModalFooter>
+        </>
+      )}
+    </Formik>
+  )
+}
+
+UniversalForm.propTypes = {
+  formFields: PropTypes.arrayOf(
+    PropTypes.shape({
+      label: PropTypes.string,
+      key: PropTypes.string,
+      value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+      type: PropTypes.string,
+      options: PropTypes.arrayOf(
+        PropTypes.shape({
+          value: PropTypes.string,
+          label: PropTypes.string,
+        }),
+      ),
+    }),
+  ),
+  onSubmit: PropTypes.func,
+}
+
+export default UniversalForm
