@@ -53,6 +53,7 @@ const UniversalForm = ({ formFields, onSubmit }) => {
       validationSchema={Yup.object().shape(validationSchema)}
       onSubmit={(values, { setSubmitting }) => {
         onSubmit(values)
+
         setSubmitting(false)
       }}
     >

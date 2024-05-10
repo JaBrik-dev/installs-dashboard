@@ -88,8 +88,21 @@ class InstallsAdminService {
     return response.data
   }
 
-  addAdmin = async (adminData) => {
-    const response = await this._api.post('/post/addAdmin', adminData)
+  manageAdmin = async (adminData) => {
+    const response = await this._api.post('/post/manageAdmin', adminData)
+    return response.data
+  }
+
+  getOrdersStat = async () => {
+    const currDate = new Date()
+    const year = currDate.getFullYear()
+
+    const response = await this._api.get(`/get/ordersStatistic?year=${year}`)
+    return response.data
+  }
+
+  getTariffStat = async () => {
+    const response = await this._api.get('/get/tariffStatistic')
     return response.data
   }
 }

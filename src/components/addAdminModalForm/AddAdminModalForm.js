@@ -2,10 +2,12 @@ import PropTypes from 'prop-types'
 
 import React, { useEffect, useState } from 'react'
 
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 
 import ModalWindow from '../modalWindow/ModalWindow'
 import UniversalForm from '../universalForm/UniversalForm'
+import roles from 'src/config/roles.config'
+import { manageAdmin } from 'src/redux/slices/adminsSlice'
 
 const fields = [
   {
@@ -24,10 +26,7 @@ const fields = [
     label: 'Роль',
     key: 'role',
     type: 'select',
-    options: [
-      { value: 'admin', label: 'Администратор' },
-      { value: 'user', label: 'Пользователь' },
-    ],
+    options: roles,
   },
 ]
 
@@ -47,9 +46,19 @@ const AddAdminModalForm = ({ isOpen, currAdminLogin, handleClose }) => {
     setInputs(inputs.map((input) => ({ ...input, value: admin[input.key] })))
   }, [admins, currAdminLogin])
 
+  const dispatch = useDispatch()
+
+  const onCreateAdmin = (values) => {
+    dispatch(manageAdmin(values))
+
+    handleClose()
+  }
+
+  console.log('render')
+
   return (
     <ModalWindow title="Добавление пользователя" isOpen={isOpen} handleClose={handleClose}>
-      <UniversalForm formFields={inputs} onSubmit={(values) => console.log(values)} />
+      <UniversalForm formFields={inputs} onSubmit={onCreateAdmin} />
     </ModalWindow>
   )
 }

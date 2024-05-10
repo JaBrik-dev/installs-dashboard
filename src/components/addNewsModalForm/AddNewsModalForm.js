@@ -36,7 +36,7 @@ const AddNewsModalForm = ({ isOpen, handleClose, currNewId }) => {
 
     const currNew = news.find((item) => item.id === currNewId)
     setInputs(fields.map((input) => ({ ...input, value: currNew[input.key] })))
-  }, [])
+  }, [news, currNewId])
 
   const dispatch = useDispatch()
 

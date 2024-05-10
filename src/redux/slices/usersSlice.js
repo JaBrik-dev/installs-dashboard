@@ -71,8 +71,17 @@ const usersSlice = createSlice({
       .addCase(changePassword.pending, onPending)
       .addCase(changePassword.rejected, onRejected)
       .addCase(changeBalance.fulfilled, (state, action) => {
+        const usersWithChangedBalance = state.users.map((user) => {
+          if (user.login === action.payload.login) {
+            return { ...user, balance: action.payload.balance }
+          }
+
+          return user
+        })
+
+        state.users = usersWithChangedBalance
+
         onFullfilled(state, action)
-        setUsers(state, action)
       })
       .addCase(changeBalance.pending, onPending)
       .addCase(changeBalance.rejected, onRejected)

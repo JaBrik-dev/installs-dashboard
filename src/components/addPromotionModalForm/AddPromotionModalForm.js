@@ -42,7 +42,7 @@ const AddPromotionModalForm = ({ isOpen, handleClose, promotionId }) => {
 
     const currPromo = promotions.find((item) => item.id === promotionId)
     setInputs(fields.map((input) => ({ ...input, value: currPromo[input.key] })))
-  }, [])
+  }, [promotions, promotionId])
 
   const dispatch = useDispatch()
 
