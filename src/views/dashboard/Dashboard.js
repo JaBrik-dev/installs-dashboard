@@ -62,9 +62,6 @@ import avatar6 from 'src/assets/images/avatars/6.jpg'
 import WidgetsDropdown from '../widgets/WidgetsDropdown'
 import ChangeBalanceModal from 'src/components/changeBalanceForm/ChangeBalanceForm'
 import UsersTable from 'src/components/usersTable/UsersTable'
-import InstallsAdminService from 'src/services/InstallsAdminService'
-
-const { getTariffStat } = new InstallsAdminService()
 
 const Dashboard = () => {
   return <View />
@@ -86,23 +83,10 @@ const View = () => {
     setIsBalanceModalOpen(true)
   }
 
-  useEffect(() => {
-    getTariffStat()
-  }, [])
-
   return (
     <>
       <WidgetsDropdown className="mb-4" />
-      <CRow className="mt-5">
-        <CCol xs>
-          <CCard className="mb-4">
-            <CCardHeader>Traffic {' & '} Sales</CCardHeader>
-            <CCardBody>
-              <UsersTable />
-            </CCardBody>
-          </CCard>
-        </CCol>
-      </CRow>
+      <UsersTable />
       <ChangeBalanceModal
         handleClose={handleBalanceModalClose}
         userId={userId}

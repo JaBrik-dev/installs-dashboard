@@ -26,25 +26,7 @@ import { cilTrash, cilPencil } from '@coreui/icons'
 import AddNewsModalForm from 'src/components/addNewsModalForm/AddNewsModalForm'
 import { fetchNews } from 'src/redux/slices/newsSlice'
 import WaitingSpinner from 'src/components/waitingSpinner/WaitingSpinner'
-
-const items = [
-  {
-    title: 'title',
-    content: 'content',
-  },
-  {
-    title: 'title',
-    content: 'content',
-  },
-  {
-    title: 'title',
-    content: 'content',
-  },
-  {
-    title: 'title',
-    content: 'content',
-  },
-]
+import ErrorAlert from 'src/components/errorAlert/ErrorAlert'
 
 const News = () => {
   const [isAddNewsModalOpen, setIsAddNewsModalOpen] = useState(false)
@@ -72,7 +54,9 @@ const News = () => {
       <Content handleModalOpen={(id) => onOpenAddNewsModal(id)} items={news} />
     ) : null
 
-  const loading = status === 'loading' ? <WaitingSpinner isTableSpinner colSpan={3} /> : null
+  const loading = status === 'loading' ? <WaitingSpinner isTableSpinner colSpan={2} /> : null
+
+  const error = status === 'error' ? <ErrorAlert isTableError colSpan={2} /> : null
 
   return (
     <>
@@ -94,6 +78,7 @@ const News = () => {
                 <CTableBody>
                   {content}
                   {loading}
+                  {error}
                 </CTableBody>
               </CTable>
             </CCardBody>
@@ -112,26 +97,34 @@ const News = () => {
 const Content = ({ items, handleModalOpen }) => {
   return (
     <>
-      {items.map((item, index) => (
-        <CTableRow v-for="item in tableItems" key={index}>
-          <CTableDataCell>
-            <div>{item.title}</div>
-          </CTableDataCell>
-          <CTableDataCell className="text-end">
-            <CDropdown as="div" variant="btn-group">
-              <CDropdownToggle color="dark">Действие</CDropdownToggle>
-              <CDropdownMenu>
-                <CDropdownItem onClick={() => handleModalOpen(item.id)} as="button">
-                  <CIcon icon={cilPencil} /> Изменить новость
-                </CDropdownItem>
-                <CDropdownItem as="button">
-                  <CIcon icon={cilTrash} /> Удалить
-                </CDropdownItem>
-              </CDropdownMenu>
-            </CDropdown>
+      {items.length ? (
+        items.map((item, index) => (
+          <CTableRow v-for="item in tableItems" key={index}>
+            <CTableDataCell>
+              <div>{item.title}</div>
+            </CTableDataCell>
+            <CTableDataCell className="text-end">
+              <CDropdown as="div" variant="btn-group">
+                <CDropdownToggle color="dark">Действие</CDropdownToggle>
+                <CDropdownMenu>
+                  <CDropdownItem onClick={() => handleModalOpen(item.id)} as="button">
+                    <CIcon icon={cilPencil} /> Изменить новость
+                  </CDropdownItem>
+                  <CDropdownItem as="button">
+                    <CIcon icon={cilTrash} /> Удалить
+                  </CDropdownItem>
+                </CDropdownMenu>
+              </CDropdown>
+            </CTableDataCell>
+          </CTableRow>
+        ))
+      ) : (
+        <CTableRow v-for="item in tableItems">
+          <CTableDataCell colSpan={3}>
+            <div className="text-center">Нет новостей</div>
           </CTableDataCell>
         </CTableRow>
-      ))}
+      )}
     </>
   )
 }

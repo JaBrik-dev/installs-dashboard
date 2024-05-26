@@ -1,4 +1,6 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
+
+import PropTypes from 'prop-types'
 
 import {
   CButton,
@@ -19,6 +21,11 @@ import {
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import { cilTrash, cilPencil, cilMediaPause, cilMediaPlay, cilFile } from '@coreui/icons'
+import { useDispatch, useSelector } from 'react-redux'
+import { fetchOrders } from 'src/redux/slices/ordersSlice'
+import ChangeFileModal from 'src/components/changeFileModal/ChangeFileModal'
+import WaitingSpinner from 'src/components/waitingSpinner/WaitingSpinner'
+import ErrorAlert from 'src/components/errorAlert/ErrorAlert'
 
 const items = [
   {
@@ -52,6 +59,31 @@ const items = [
 ]
 
 const Orders = () => {
+  const [isChangeFileModalOpen, setIsChangeFileModalOpen] = useState(false)
+  const [currOrderId, setCurrOrderId] = useState(null)
+
+  const { orders, currPage, status } = useSelector((state) => state.orders)
+
+  const onOpenChangeFileModal = (id) => {
+    setCurrOrderId(id)
+    setIsChangeFileModalOpen(true)
+  }
+
+  const handleCloseChangeFileModal = () => {
+    setIsChangeFileModalOpen(false)
+  }
+
+  const dispatch = useDispatch()
+
+  useEffect(() => {
+    dispatch(fetchOrders(currPage))
+  }, [])
+
+  const items =
+    status === 'idle' ? <Content items={orders} handleModalOpen={onOpenChangeFileModal} /> : null
+  const loading = status === 'loading' ? <WaitingSpinner colSpan={4} isTableSpinner /> : null
+  const error = status === 'error' ? <ErrorAlert isTableError colSpan={4} /> : null
+
   return (
     <>
       <CRow>
@@ -66,48 +98,96 @@ const Orders = () => {
                     <CTableHeaderCell className="bg-body-tertiary text-end">
                       Status
                     </CTableHeaderCell>
+                    <CTableHeaderCell className="bg-body-tertiary text-end">
+                      Статус проверки файла
+                    </CTableHeaderCell>
                     <CTableHeaderCell className="bg-body-tertiary"></CTableHeaderCell>
                   </CTableRow>
                 </CTableHead>
                 <CTableBody>
-                  {items.map((item, index) => (
-                    <CTableRow v-for="item in tableItems" key={index}>
-                      <CTableDataCell>
-                        <div>{item.name}</div>
-                      </CTableDataCell>
-                      <CTableDataCell>
-                        <div>{item.price}</div>
-                      </CTableDataCell>
-                      <CTableDataCell className="text-end">
-                        <div>{item.status}</div>
-                      </CTableDataCell>
-                      <CTableDataCell className="text-end">
-                        <CDropdown as="div" variant="btn-group">
-                          <CDropdownToggle color="dark">Действие</CDropdownToggle>
-                          <CDropdownMenu>
-                            <CDropdownItem as="button">
-                              <CIcon icon={item.isRunning ? cilMediaPause : cilMediaPlay} />{' '}
-                              {item.isRunning ? 'Поставить на паузу' : 'Возобновить'}
-                            </CDropdownItem>
-                            <CDropdownItem as="button">
-                              <CIcon icon={cilFile} /> Изменить файл
-                            </CDropdownItem>
-                            <CDropdownItem as="button">
-                              <CIcon icon={cilTrash} /> Удалить
-                            </CDropdownItem>
-                          </CDropdownMenu>
-                        </CDropdown>
-                      </CTableDataCell>
-                    </CTableRow>
-                  ))}
+                  {items}
+                  {loading}
+                  {error}
                 </CTableBody>
               </CTable>
             </CCardBody>
           </CCard>
         </CCol>
       </CRow>
+      <ChangeFileModal
+        isOpen={isChangeFileModalOpen}
+        currOrderId={currOrderId}
+        handleClose={handleCloseChangeFileModal}
+      />
     </>
   )
+}
+
+const orderStatusMsg = {
+  on_check: 'Проверка файла',
+  running: 'Идёт пролив',
+  finalized: 'Завершен',
+}
+
+const fileCheckStatusMsg = {
+  on_check: 'Проверка файла',
+  successfully: 'Файл проверен, вирусов нет',
+  rejected: 'Ошибка проверки файла',
+  loading: 'Создание заказа',
+  error: 'Произошла непредвиденная ошибка',
+}
+
+const Content = ({ items, handleModalOpen }) => {
+  return (
+    <>
+      {items.length ? (
+        items.map((item, index) => (
+          <CTableRow v-for="item in tableItems" key={index}>
+            <CTableDataCell>
+              <div>{item.order_id}</div>
+            </CTableDataCell>
+            <CTableDataCell>
+              <div>{item.count}</div>
+            </CTableDataCell>
+            <CTableDataCell className="text-end">
+              <div>{orderStatusMsg[item.order_status] || 'Ошибка проверки статуса'}</div>
+            </CTableDataCell>
+            <CTableDataCell className="text-end">
+              <div>{fileCheckStatusMsg[item.checkStatus] || 'Ошибка проверки статуса'}</div>
+            </CTableDataCell>
+            <CTableDataCell className="text-end">
+              <CDropdown as="div" variant="btn-group">
+                <CDropdownToggle color="dark">Действие</CDropdownToggle>
+                <CDropdownMenu>
+                  <CDropdownItem as="button">
+                    <CIcon icon={item.order_status === 'running' ? cilMediaPause : cilMediaPlay} />{' '}
+                    {item.isRunning ? 'Поставить на паузу' : 'Возобновить'}
+                  </CDropdownItem>
+                  <CDropdownItem onClick={() => handleModalOpen(item.order_id)} as="button">
+                    <CIcon icon={cilFile} /> Изменить файл
+                  </CDropdownItem>
+                  <CDropdownItem as="button">
+                    <CIcon icon={cilTrash} /> Удалить
+                  </CDropdownItem>
+                </CDropdownMenu>
+              </CDropdown>
+            </CTableDataCell>
+          </CTableRow>
+        ))
+      ) : (
+        <CTableRow v-for="item in tableItems">
+          <CTableDataCell colSpan={4}>
+            <div className="text-center">Нет заказов</div>
+          </CTableDataCell>
+        </CTableRow>
+      )}
+    </>
+  )
+}
+
+Content.propTypes = {
+  items: PropTypes.array,
+  handleModalOpen: PropTypes.func,
 }
 
 export default Orders

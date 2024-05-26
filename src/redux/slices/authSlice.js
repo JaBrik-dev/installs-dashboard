@@ -11,6 +11,7 @@ export const fetchAuth = createAsyncThunk('auth/authorization', async (loginData
 
 const initialValues = {
   isAuth: false,
+  roleValue: localStorage.getItem('roleValue') ?? 0,
   status: 'idle',
 }
 
@@ -30,7 +31,9 @@ const authSlice = createSlice({
       .addCase(fetchAuth.fulfilled, (state, action) => {
         localStorage.setItem('token', action.payload.access_token)
         localStorage.setItem('refreshToken', action.payload.refresh_token)
+        localStorage.setItem('roleValue', action.payload.role)
 
+        state.roleValue = action.payload.role
         state.isAuth = true
         state.status = 'idle'
       })

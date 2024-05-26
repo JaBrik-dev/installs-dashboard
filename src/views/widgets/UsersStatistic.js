@@ -1,29 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react'
-import PropTypes from 'prop-types'
 
-import {
-  CRow,
-  CCol,
-  CDropdown,
-  CDropdownMenu,
-  CDropdownItem,
-  CDropdownToggle,
-  CWidgetStatsA,
-  CWidgetStatsF,
-} from '@coreui/react'
+import { CCol, CWidgetStatsF } from '@coreui/react'
 import { getStyle } from '@coreui/utils'
-import { CChartBar, CChartLine } from '@coreui/react-chartjs'
 import CIcon from '@coreui/icons-react'
-import { cilArrowBottom, cilArrowTop, cilOptions, cilPeople, cilSettings } from '@coreui/icons'
+import { cilPeople } from '@coreui/icons'
 
-import WaitingSpinner from 'src/components/waitingSpinner/WaitingSpinner'
-import useShowLoading from 'src/hooks/useShowLoading'
-
-import InstallsAdminService from 'src/services/InstallsAdminService'
-import OrdersStatistic from './OrdersStatistic'
 import StatWaitingSpinner from 'src/components/statWaitingSpinner/StatWaitingSpinner'
 
-const { getOrdersStat, getUsersCount } = new InstallsAdminService()
+import InstallsAdminService from 'src/services/InstallsAdminService'
+import setErrorStatus from 'src/utils/setStatusNoperm'
+
+const { getUsersCount } = new InstallsAdminService()
 
 const UsersStatistic = () => {
   const [usersCount, setUsersCount] = useState(0)
@@ -49,26 +36,31 @@ const UsersStatistic = () => {
         setUsersCount(users_count)
         setStatus('idle')
       })
-      .catch(() => setStatus('error'))
+      .catch((e) => {
+        setErrorStatus(setStatus, e)
+      })
   }, [])
 
   const loading = status === 'loading' ? <StatWaitingSpinner /> : null
 
-  return (
-    <CCol sm={6} xl={4} xxl={3}>
-      <CWidgetStatsF
-        icon={
-          <>
-            {status === 'idle' ? <CIcon icon={cilPeople} size="3xl" /> : null}
-            {loading}
-          </>
-        }
-        title="users"
-        value={usersCount}
-        style={{ height: '100%' }}
-      />
-    </CCol>
-  )
+  const view =
+    status !== 'noperm' ? (
+      <CCol sm={6} xl={4} xxl={3}>
+        <CWidgetStatsF
+          icon={
+            <>
+              {status === 'idle' ? <CIcon icon={cilPeople} size="3xl" /> : null}
+              {loading}
+            </>
+          }
+          title="users"
+          value={usersCount}
+          style={{ height: '100%' }}
+        />
+      </CCol>
+    ) : null
+
+  return <>{view}</>
 }
 
 export default UsersStatistic

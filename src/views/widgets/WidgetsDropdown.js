@@ -4,6 +4,7 @@ import PropTypes from 'prop-types'
 import { CRow } from '@coreui/react'
 import OrdersStatistic from './OrdersStatistic'
 import UsersStatistic from './UsersStatistic'
+import TrafficStat from './TrafficStat'
 
 const WidgetsDropdown = (props) => {
   return (
@@ -11,6 +12,7 @@ const WidgetsDropdown = (props) => {
       <CRow className={props.className} xs={{ gutter: 4 }}>
         <UsersStatistic />
         <OrdersStatistic />
+        <TrafficStat />
       </CRow>
     </>
   )

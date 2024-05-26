@@ -7,10 +7,15 @@ import { fetchUsers, nextUserPage, prevUserPage, setUserPage } from 'src/redux/s
 import { useSelector, useDispatch } from 'react-redux'
 
 import {
+  CCard,
+  CCardBody,
+  CCardHeader,
+  CCol,
   CDropdown,
   CDropdownItem,
   CDropdownMenu,
   CDropdownToggle,
+  CRow,
   CTable,
   CTableBody,
   CTableDataCell,
@@ -25,6 +30,7 @@ import Pagination from '../pagination/Pagination'
 import ChangeBalanceModal from '../changeBalanceForm/ChangeBalanceForm'
 import ChangeUserPasswordForm from '../changeUserPasswordModalForm/ChangeUserPasswordModalForm'
 import WaitingSpinner from '../waitingSpinner/WaitingSpinner'
+import ErrorAlert from '../errorAlert/ErrorAlert'
 
 const UsersTable = () => {
   const [isChangeBalanceModalOpen, setIsChangeBalanceModalOpen] = useState(false)
@@ -32,6 +38,8 @@ const UsersTable = () => {
   const [currUserLogin, setCurrUserLogin] = useState(null)
 
   const { users, status, currPage, pagesCount } = useSelector((state) => state.users)
+
+  console.log(users)
 
   const dispatch = useDispatch()
 
@@ -83,48 +91,65 @@ const UsersTable = () => {
 
   const loading = status === 'loading' ? <WaitingSpinner isTableSpinner colSpan={4} /> : null
 
-  return (
-    <>
-      <CTable align="middle" className="mb-0 border" hover responsive>
-        <CTableHead className="text-nowrap">
-          <CTableRow>
-            <CTableHeaderCell className="bg-body-tertiary">Пользователь</CTableHeaderCell>
-            <CTableHeaderCell className="bg-body-tertiary text-end">Баланс</CTableHeaderCell>
-            <CTableHeaderCell className="bg-body-tertiary text-end">Контакт</CTableHeaderCell>
-            <CTableHeaderCell className="bg-body-tertiary text-end"></CTableHeaderCell>
-          </CTableRow>
-        </CTableHead>
-        <CTableBody>
-          {content}
-          {loading}
-        </CTableBody>
-        <CTableHead className="text-nowrap">
-          <CTableRow>
-            <CTableDataCell colSpan="4">
-              <Pagination
-                align="end"
-                nextPage={handleNextPage}
-                prevPage={handlePrevPage}
-                setPage={handlePageChange}
-                currPage={currPage}
-                pagesCount={pagesCount}
+  const error = status === 'error' ? <ErrorAlert isTableError colSpan={4} /> : null
+
+  const view =
+    status !== 'noperm' ? (
+      <CRow className="mt-5">
+        <CCol xs>
+          <CCard className="mb-4">
+            <CCardHeader>Traffic {' & '} Sales</CCardHeader>
+            <CCardBody>
+              <CTable align="middle" className="mb-0 border" hover responsive>
+                <CTableHead className="text-nowrap">
+                  <CTableRow>
+                    <CTableHeaderCell className="bg-body-tertiary">Пользователь</CTableHeaderCell>
+                    <CTableHeaderCell className="bg-body-tertiary text-end">
+                      Баланс
+                    </CTableHeaderCell>
+                    <CTableHeaderCell className="bg-body-tertiary text-end">
+                      Контакт
+                    </CTableHeaderCell>
+                    <CTableHeaderCell className="bg-body-tertiary text-end"></CTableHeaderCell>
+                  </CTableRow>
+                </CTableHead>
+                <CTableBody>
+                  {content}
+                  {loading}
+                  {error}
+                </CTableBody>
+                <CTableHead className="text-nowrap">
+                  <CTableRow>
+                    <CTableDataCell colSpan="4">
+                      <Pagination
+                        align="end"
+                        nextPage={handleNextPage}
+                        prevPage={handlePrevPage}
+                        setPage={handlePageChange}
+                        currPage={currPage}
+                        pagesCount={pagesCount}
+                      />
+                    </CTableDataCell>
+                  </CTableRow>
+                </CTableHead>
+              </CTable>
+              <ChangeBalanceModal
+                userLogin={currUserLogin}
+                isOpen={isChangeBalanceModalOpen}
+                handleClose={handleBalanceModalClose}
               />
-            </CTableDataCell>
-          </CTableRow>
-        </CTableHead>
-      </CTable>
-      <ChangeBalanceModal
-        userLogin={currUserLogin}
-        isOpen={isChangeBalanceModalOpen}
-        handleClose={handleBalanceModalClose}
-      />
-      <ChangeUserPasswordForm
-        userLogin={currUserLogin}
-        isOpen={isChangePasswordModalOpen}
-        handleClose={handlePasswordModalClose}
-      />
-    </>
-  )
+              <ChangeUserPasswordForm
+                userLogin={currUserLogin}
+                isOpen={isChangePasswordModalOpen}
+                handleClose={handlePasswordModalClose}
+              />
+            </CCardBody>
+          </CCard>
+        </CCol>
+      </CRow>
+    ) : null
+
+  return <>{view}</>
 }
 
 const TableContent = ({ items, handleOpenBalanceModal, handleOpenPasswordModal }) => {
@@ -143,36 +168,44 @@ const TableContent = ({ items, handleOpenBalanceModal, handleOpenPasswordModal }
 
   return (
     <>
-      {items.map((item, index) => (
-        <CTableRow v-for="item in tableItems" key={index}>
-          <CTableDataCell>
-            <div>{item.login}</div>
-          </CTableDataCell>
-          <CTableDataCell className="text-end">
-            <div>{item.balance}</div>
-          </CTableDataCell>
-          <CTableDataCell className="text-end">
-            <div>{item.contact}</div>
-          </CTableDataCell>
-          <CTableDataCell className="text-end">
-            {' '}
-            <CDropdown as="div" variant="btn-group">
-              <CDropdownToggle color="dark">Изменить</CDropdownToggle>
-              <CDropdownMenu>
-                <CDropdownItem onClick={() => openModal('balance', item.login)} as="button">
-                  <CIcon icon={cilDollar} /> Изменить баланс
-                </CDropdownItem>
-                <CDropdownItem onClick={() => openModal('password', item.login)} as="button">
-                  <CIcon icon={cilHttps} /> Изменить пароль
-                </CDropdownItem>
-                <CDropdownItem as="button">
-                  <CIcon icon={cilTrash} /> Удалить
-                </CDropdownItem>
-              </CDropdownMenu>
-            </CDropdown>
+      {items ? (
+        items.map((item, index) => (
+          <CTableRow v-for="item in tableItems" key={index}>
+            <CTableDataCell>
+              <div>{item.login}</div>
+            </CTableDataCell>
+            <CTableDataCell className="text-end">
+              <div>{item.balance}</div>
+            </CTableDataCell>
+            <CTableDataCell className="text-end">
+              <div>{item.contact}</div>
+            </CTableDataCell>
+            <CTableDataCell className="text-end">
+              {' '}
+              <CDropdown as="div" variant="btn-group">
+                <CDropdownToggle color="dark">Изменить</CDropdownToggle>
+                <CDropdownMenu>
+                  <CDropdownItem onClick={() => openModal('balance', item.login)} as="button">
+                    <CIcon icon={cilDollar} /> Изменить баланс
+                  </CDropdownItem>
+                  <CDropdownItem onClick={() => openModal('password', item.login)} as="button">
+                    <CIcon icon={cilHttps} /> Изменить пароль
+                  </CDropdownItem>
+                  <CDropdownItem as="button">
+                    <CIcon icon={cilTrash} /> Удалить
+                  </CDropdownItem>
+                </CDropdownMenu>
+              </CDropdown>
+            </CTableDataCell>
+          </CTableRow>
+        ))
+      ) : (
+        <CTableRow v-for="item in tableItems">
+          <CTableDataCell colSpan={3}>
+            <div className="text-center">Нет пользователей</div>
           </CTableDataCell>
         </CTableRow>
-      ))}
+      )}
     </>
   )
 }

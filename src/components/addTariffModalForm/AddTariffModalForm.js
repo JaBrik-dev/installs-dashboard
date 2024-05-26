@@ -17,8 +17,20 @@ const fields = [
     value: '',
   },
   {
-    label: 'Ссылка',
-    key: 'link',
+    label: 'Ссылка для статистики',
+    key: 'statistic_link',
+    type: 'text',
+    value: '',
+  },
+  {
+    label: 'Ссылка для загрузки файла',
+    key: 'upload_file_link',
+    type: 'text',
+    value: '',
+  },
+  {
+    label: 'Ссылка для запуска пролива',
+    key: 'flow_start_link',
     type: 'text',
     value: '',
   },

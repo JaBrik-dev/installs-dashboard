@@ -101,30 +101,38 @@ const Promotions = () => {
 const Table = ({ items, handleOpenPromotionModal }) => {
   return (
     <>
-      {items.map((item) => (
-        <CTableRow v-for="item in tableItems" key={item.id}>
-          <CTableDataCell>
-            <div>{item.title}</div>
-          </CTableDataCell>
-          <CTableDataCell className="text-end">
-            <div>{item.end_date}</div>
-          </CTableDataCell>
-          <CTableDataCell className="text-end">
-            {' '}
-            <CDropdown as="div" variant="btn-group">
-              <CDropdownToggle color="dark">Изменить</CDropdownToggle>
-              <CDropdownMenu>
-                <CDropdownItem onClick={() => handleOpenPromotionModal(item.id)} as="button">
-                  <CIcon icon={cilPencil} /> Изменить акцию
-                </CDropdownItem>
-                <CDropdownItem as="button">
-                  <CIcon icon={cilTrash} /> Удалить
-                </CDropdownItem>
-              </CDropdownMenu>
-            </CDropdown>
+      {items.length ? (
+        items.map((item) => (
+          <CTableRow v-for="item in tableItems" key={item.id}>
+            <CTableDataCell>
+              <div>{item.title}</div>
+            </CTableDataCell>
+            <CTableDataCell className="text-end">
+              <div>{item.end_date}</div>
+            </CTableDataCell>
+            <CTableDataCell className="text-end">
+              {' '}
+              <CDropdown as="div" variant="btn-group">
+                <CDropdownToggle color="dark">Изменить</CDropdownToggle>
+                <CDropdownMenu>
+                  <CDropdownItem onClick={() => handleOpenPromotionModal(item.id)} as="button">
+                    <CIcon icon={cilPencil} /> Изменить акцию
+                  </CDropdownItem>
+                  <CDropdownItem as="button">
+                    <CIcon icon={cilTrash} /> Удалить
+                  </CDropdownItem>
+                </CDropdownMenu>
+              </CDropdown>
+            </CTableDataCell>
+          </CTableRow>
+        ))
+      ) : (
+        <CTableRow v-for="item in tableItems">
+          <CTableDataCell colSpan={3}>
+            <div className="text-center">Нет акций</div>
           </CTableDataCell>
         </CTableRow>
-      ))}
+      )}
     </>
   )
 }

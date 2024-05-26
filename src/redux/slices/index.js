@@ -6,5 +6,6 @@ import promotions from './promotionsSlice'
 import loading from './loadingSlice'
 import users from './usersSlice'
 import admins from './adminsSlice'
+import orders from './ordersSlice'
 
-export { auth, theme, tariffs, news, promotions, loading, users, admins }
+export { auth, theme, tariffs, news, promotions, loading, users, admins, orders }

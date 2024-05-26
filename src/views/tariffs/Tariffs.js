@@ -27,6 +27,7 @@ import { cilTrash, cilPencil } from '@coreui/icons'
 import AddTariffModalForm from 'src/components/addTariffModalForm/AddTariffModalForm'
 import { fetchTariffs } from 'src/redux/slices/tariffsSlice'
 import WaitingSpinner from 'src/components/waitingSpinner/WaitingSpinner'
+import ErrorAlert from 'src/components/errorAlert/ErrorAlert'
 
 const Tariffs = () => {
   const [isAddTariffModalOpen, setIsAddTariffModalOpen] = useState(false)
@@ -54,6 +55,7 @@ const Tariffs = () => {
       <Table handleOpenTariffModal={handleOpenTariffModal} items={tariffs} />
     ) : null
   const loading = status === 'loading' ? <WaitingSpinner colSpan={3} isTableSpinner /> : null
+  const error = status === 'error' ? <ErrorAlert isTableError colSpan={3} /> : null
 
   return (
     <>
@@ -79,6 +81,7 @@ const Tariffs = () => {
                 </CTableHead>
                 <CTableBody>
                   {loading}
+                  {error}
                   {content}
                 </CTableBody>
               </CTable>
@@ -98,30 +101,38 @@ const Tariffs = () => {
 const Table = ({ items, handleOpenTariffModal }) => {
   return (
     <>
-      {items.map((item, index) => (
-        <CTableRow v-for="item in tableItems" key={item.id}>
-          <CTableDataCell>
-            <div>{item.title}</div>
-          </CTableDataCell>
-          <CTableDataCell className="text-end">
-            <div>{item.price_per_install}/инсталл</div>
-          </CTableDataCell>
-          <CTableDataCell className="text-end">
-            {' '}
-            <CDropdown as="div" variant="btn-group">
-              <CDropdownToggle color="dark">Изменить</CDropdownToggle>
-              <CDropdownMenu>
-                <CDropdownItem onClick={() => handleOpenTariffModal(item.id)} as="button">
-                  <CIcon icon={cilPencil} /> Изменить тариф
-                </CDropdownItem>
-                <CDropdownItem as="button">
-                  <CIcon icon={cilTrash} /> Удалить
-                </CDropdownItem>
-              </CDropdownMenu>
-            </CDropdown>
+      {items.length ? (
+        items.map((item, index) => (
+          <CTableRow v-for="item in tableItems" key={item.id}>
+            <CTableDataCell>
+              <div>{item.title}</div>
+            </CTableDataCell>
+            <CTableDataCell className="text-end">
+              <div>{item.price_per_install}/инсталл</div>
+            </CTableDataCell>
+            <CTableDataCell className="text-end">
+              {' '}
+              <CDropdown as="div" variant="btn-group">
+                <CDropdownToggle color="dark">Изменить</CDropdownToggle>
+                <CDropdownMenu>
+                  <CDropdownItem onClick={() => handleOpenTariffModal(item.id)} as="button">
+                    <CIcon icon={cilPencil} /> Изменить тариф
+                  </CDropdownItem>
+                  <CDropdownItem as="button">
+                    <CIcon icon={cilTrash} /> Удалить
+                  </CDropdownItem>
+                </CDropdownMenu>
+              </CDropdown>
+            </CTableDataCell>
+          </CTableRow>
+        ))
+      ) : (
+        <CTableRow v-for="item in tableItems">
+          <CTableDataCell colSpan={3}>
+            <div className="text-center">Нет тарифов</div>
           </CTableDataCell>
         </CTableRow>
-      ))}
+      )}
     </>
   )
 }

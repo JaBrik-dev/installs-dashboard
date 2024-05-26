@@ -60,7 +60,7 @@ class InstallsAdminService {
 
   getUsers = async (page) => {
     const response = await this._api.get(`/get/usersList?page=${page}&limit=10`)
-    return response.data
+    return response
   }
 
   changeUserBalance = async (userData) => {
@@ -103,6 +103,16 @@ class InstallsAdminService {
 
   getTariffStat = async () => {
     const response = await this._api.get('/get/tariffStatistic')
+    return response.data
+  }
+
+  getOrderHistory = async (page) => {
+    const response = await this._api.get(`/get/ordersHistory?page=${page}&limit=10`)
+    return response
+  }
+
+  uploadFile = async (file) => {
+    const response = await this._api.post('/post/uploadFile', file)
     return response.data
   }
 }

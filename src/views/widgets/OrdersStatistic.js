@@ -8,6 +8,7 @@ import { cilArrowBottom } from '@coreui/icons'
 
 import InstallsAdminService from 'src/services/InstallsAdminService'
 import StatWaitingSpinner from 'src/components/statWaitingSpinner/StatWaitingSpinner'
+import setErrorStatus from 'src/utils/setStatusNoperm'
 
 const { getOrdersStat } = new InstallsAdminService()
 
@@ -31,11 +32,17 @@ const OrdersStatistic = () => {
   useEffect(() => {
     setStatus('loading')
 
-    getOrdersStat().then((data) => {
-      setOrdersStatistic(data)
-      setStatus('idle')
-    })
+    getOrdersStat()
+      .then((data) => {
+        setOrdersStatistic(data)
+        setStatus('idle')
+      })
+      .catch((e) => {
+        setErrorStatus(setStatus, e)
+      })
   }, [])
+
+  console.log(ordersStatistic, status)
 
   const loading = status === 'loading' ? <StatWaitingSpinner /> : null
 
@@ -104,31 +111,21 @@ const OrdersStatistic = () => {
       />
     ) : null
 
-  return (
-    <CCol sm={6} xl={4} xxl={3}>
-      <CWidgetStatsA
-        value={
-          <>
-            {status === 'idle' ? (
-              <>
-                26K{' '}
-                <span className="fs-6 fw-normal">
-                  (-12.4% <CIcon icon={cilArrowBottom} />)
-                </span>
-              </>
-            ) : null}
-          </>
-        }
-        title={status === 'idle' ? 'Users' : ''}
-        chart={
-          <>
-            {loading}
-            {viewChart}
-          </>
-        }
-      />
-    </CCol>
-  )
+  const view =
+    status !== 'noperm' ? (
+      <CCol sm={6} xl={4} xxl={3}>
+        <CWidgetStatsA
+          style={{
+            height: '100%',
+          }}
+          value={<>{loading}</>}
+          title={status === 'idle' ? 'Orders' : ''}
+          chart={<>{viewChart}</>}
+        />
+      </CCol>
+    ) : null
+
+  return <>{view}</>
 }
 
 export default OrdersStatistic

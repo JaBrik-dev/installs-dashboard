@@ -28,6 +28,7 @@ import { cilTrash, cilPencil } from '@coreui/icons'
 
 import AddAdminModalForm from 'src/components/addAdminModalForm/AddAdminModalForm'
 import WaitingSpinner from 'src/components/waitingSpinner/WaitingSpinner'
+import ErrorAlert from 'src/components/errorAlert/ErrorAlert'
 
 const Users = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
@@ -55,6 +56,8 @@ const Users = () => {
 
   const loading = status === 'loading' ? <WaitingSpinner isTableSpinner colSpan={3} /> : null
 
+  const error = status === 'error' ? <ErrorAlert isTableError colSpan={3} /> : null
+
   return (
     <>
       <CRow>
@@ -76,6 +79,7 @@ const Users = () => {
                 <CTableBody>
                   {content}
                   {loading}
+                  {error}
                 </CTableBody>
               </CTable>
             </CCardBody>
@@ -94,30 +98,38 @@ const Users = () => {
 const Table = ({ items, handleOpenModal }) => {
   return (
     <>
-      {items.map((item, index) => (
-        <CTableRow v-for="item in tableItems" key={index}>
-          <CTableDataCell>
-            <div>{item.login}</div>
-          </CTableDataCell>
-          <CTableDataCell className="text-end">
-            <div>{item.role}</div>
-          </CTableDataCell>
-          <CTableDataCell className="text-end">
-            {' '}
-            <CDropdown as="div" variant="btn-group">
-              <CDropdownToggle color="dark">Изменить</CDropdownToggle>
-              <CDropdownMenu>
-                <CDropdownItem onClick={() => handleOpenModal(item.login)} as="button">
-                  <CIcon icon={cilPencil} /> Изменить данные
-                </CDropdownItem>
-                <CDropdownItem as="button">
-                  <CIcon icon={cilTrash} /> Удалить
-                </CDropdownItem>
-              </CDropdownMenu>
-            </CDropdown>
+      {items.length ? (
+        items.map((item, index) => (
+          <CTableRow v-for="item in tableItems" key={index}>
+            <CTableDataCell>
+              <div>{item.login}</div>
+            </CTableDataCell>
+            <CTableDataCell className="text-end">
+              <div>{item.role}</div>
+            </CTableDataCell>
+            <CTableDataCell className="text-end">
+              {' '}
+              <CDropdown as="div" variant="btn-group">
+                <CDropdownToggle color="dark">Изменить</CDropdownToggle>
+                <CDropdownMenu>
+                  <CDropdownItem onClick={() => handleOpenModal(item.login)} as="button">
+                    <CIcon icon={cilPencil} /> Изменить данные
+                  </CDropdownItem>
+                  <CDropdownItem as="button">
+                    <CIcon icon={cilTrash} /> Удалить
+                  </CDropdownItem>
+                </CDropdownMenu>
+              </CDropdown>
+            </CTableDataCell>
+          </CTableRow>
+        ))
+      ) : (
+        <CTableRow v-for="item in tableItems">
+          <CTableDataCell colSpan={3}>
+            <div className="text-center">Нет пользователей</div>
           </CTableDataCell>
         </CTableRow>
-      ))}
+      )}
     </>
   )
 }

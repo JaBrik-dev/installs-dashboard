@@ -1,4 +1,6 @@
 import React from 'react'
+import { useSelector } from 'react-redux'
+
 import { NavLink } from 'react-router-dom'
 import PropTypes from 'prop-types'
 
@@ -8,6 +10,8 @@ import 'simplebar-react/dist/simplebar.min.css'
 import { CBadge, CNavLink, CSidebarNav } from '@coreui/react'
 
 export const AppSidebarNav = ({ items }) => {
+  const { roleValue } = useSelector((state) => state.auth)
+
   const navLink = (name, icon, badge, indent = false) => {
     return (
       <>
@@ -28,8 +32,15 @@ export const AppSidebarNav = ({ items }) => {
     )
   }
 
+  const filterByPermissions = (items) => {
+    const filtredItems = items.filter((item) => {
+      return roleValue >= item.permissionNum
+    })
+    return filtredItems
+  }
+
   const navItem = (item, index, indent = false) => {
-    const { component, name, badge, icon, ...rest } = item
+    const { component, name, badge, icon, permissionNum, ...rest } = item
     const Component = component
     return (
       <Component as="div" key={index}>
@@ -56,10 +67,14 @@ export const AppSidebarNav = ({ items }) => {
     )
   }
 
+  const filtredItems = items && filterByPermissions(items)
+
   return (
     <CSidebarNav as={SimpleBar}>
-      {items &&
-        items.map((item, index) => (item.items ? navGroup(item, index) : navItem(item, index)))}
+      {filtredItems &&
+        filtredItems.map((item, index) =>
+          item.items ? navGroup(item, index) : navItem(item, index),
+        )}
     </CSidebarNav>
   )
 }

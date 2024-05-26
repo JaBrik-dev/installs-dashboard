@@ -17,6 +17,7 @@ import {
   CFormFeedback,
   CFormTextarea,
 } from '@coreui/react'
+import formikOnFileChange from 'src/utils/formikOnFileChange'
 
 const UniversalForm = ({ formFields, onSubmit }) => {
   const initialValues = formFields.reduce((acc, { key, value }) => ({ ...acc, [key]: value }), {})
@@ -57,17 +58,27 @@ const UniversalForm = ({ formFields, onSubmit }) => {
         setSubmitting(false)
       }}
     >
-      {({ values, errors, touched, handleChange, handleBlur, handleSubmit, isSubmitting }) => (
+      {({
+        values,
+        errors,
+        touched,
+        handleChange,
+        handleBlur,
+        handleSubmit,
+        isSubmitting,
+        setFieldValue,
+      }) => (
         <>
           <CModalBody>
             <CForm>
-              {formFields.map(({ label, key, type, options }) => {
+              {formFields.map(({ label, key, type, options, disabled }) => {
                 let input
 
                 switch (type) {
                   case 'textArea':
                     input = (
                       <CFormTextarea
+                        disabled={disabled}
                         id={key}
                         name={key}
                         type={type}
@@ -83,6 +94,7 @@ const UniversalForm = ({ formFields, onSubmit }) => {
                   case 'select':
                     input = (
                       <CFormSelect
+                        disabled={disabled}
                         id={key}
                         name={key}
                         value={values[key]}
@@ -100,9 +112,36 @@ const UniversalForm = ({ formFields, onSubmit }) => {
                       </CFormSelect>
                     )
                     break
+                  case 'file':
+                    input = (
+                      <>
+                        <CFormInput
+                          disabled={disabled}
+                          id={key}
+                          name={key}
+                          type={type}
+                          onChange={(e) =>
+                            formikOnFileChange(e.target.files[0], setFieldValue, key)
+                          }
+                          onBlur={handleBlur}
+                          invalid={touched[key] && !!errors[key]}
+                          valid={!errors[key] && touched[key]}
+                        />
+                        <CFormInput
+                          disabled
+                          type={'text'}
+                          value={values[key]}
+                          onChange={(e) => setFieldValue(key, e.target.value)}
+                          onBlur={handleBlur}
+                          hidden
+                        />
+                      </>
+                    )
+                    break
                   default:
                     input = (
                       <CFormInput
+                        disabled={disabled}
                         id={key}
                         name={key}
                         type={type}

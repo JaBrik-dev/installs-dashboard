@@ -43,7 +43,15 @@ const AddAdminModalForm = ({ isOpen, currAdminLogin, handleClose }) => {
 
     const admin = admins.find((item) => item.login === currAdminLogin)
 
-    setInputs(inputs.map((input) => ({ ...input, value: admin[input.key] })))
+    setInputs(
+      inputs.map((input) => {
+        if (input.key === 'login') {
+          return { ...input, value: admin[input.key], disabled: true }
+        }
+
+        return { ...input, value: admin[input.key] }
+      }),
+    )
   }, [admins, currAdminLogin])
 
   const dispatch = useDispatch()

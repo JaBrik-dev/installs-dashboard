@@ -1,4 +1,5 @@
 import React from 'react'
+import MasterWallet from './views/masterWallet/MasterWallet'
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const Colors = React.lazy(() => import('./views/theme/colors/Colors'))
@@ -67,7 +68,7 @@ const Widgets = React.lazy(() => import('./views/widgets/Widgets'))
 
 const routes = [
   { path: '/', exact: true, name: 'Home' },
-  { path: '/dashboard', name: 'Dashboard', element: Dashboard },
+  { path: '/dashboard', name: 'Dashboard', element: Dashboard, permissionNum: 1 },
   { path: '/theme', name: 'Theme', element: Colors, exact: true },
   { path: '/theme/colors', name: 'Colors', element: Colors },
   { path: '/theme/typography', name: 'Typography', element: Typography },
@@ -109,11 +110,12 @@ const routes = [
   { path: '/notifications/badges', name: 'Badges', element: Badges },
   { path: '/notifications/modals', name: 'Modals', element: Modals },
   { path: '/notifications/toasts', name: 'Toasts', element: Toasts },
-  { path: '/users', name: 'Users', element: Users },
-  { path: '/tariffs', name: 'Tariffs', element: Tariffs },
-  { path: '/orders', name: 'Orders', element: Orders },
-  { path: '/news', name: 'News', element: News },
-  { path: '/promotions', name: 'Promotions', element: Promotions },
+  { path: '/users', name: 'Users', element: Users, permissionNum: 3 },
+  { path: '/tariffs', name: 'Tariffs', element: Tariffs, permissionNum: 2 },
+  { path: '/orders', name: 'Orders', element: Orders, permissionNum: 2 },
+  { path: '/news', name: 'News', element: News, permissionNum: 2 },
+  { path: '/promotions', name: 'Promotions', element: Promotions, permissionNum: 2 },
+  { path: '/master-wallet', name: 'Master wallet', element: MasterWallet, permissionNum: 3 },
   { path: '/widgets', name: 'Widgets', element: Widgets },
 ]
 

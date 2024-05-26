@@ -4,9 +4,13 @@ import InstallsAdminService from 'src/services/InstallsAdminService'
 
 const { getUsers, changeUserPassword, changeUserBalance } = new InstallsAdminService()
 
-export const fetchUsers = createAsyncThunk('users/fetchUsers', async (page) => {
-  const response = await getUsers(page)
-  return response
+export const fetchUsers = createAsyncThunk('users/fetchUsers', async (page, thunkAPI) => {
+  try {
+    const response = await getUsers(page)
+    return response.data
+  } catch (error) {
+    return thunkAPI.rejectWithValue(error.response.data)
+  }
 })
 
 export const changePassword = createAsyncThunk('users/changePassword', async (userData) => {
@@ -26,7 +30,7 @@ const initialState = {
   pagesCount: 1,
 }
 
-const onFullfilled = (state, action) => {
+const onFullfilled = (state) => {
   state.status = 'idle'
 }
 
@@ -38,8 +42,12 @@ const onPending = (state) => {
   state.status = 'loading'
 }
 
-const onRejected = (state) => {
-  state.status = 'error'
+const onRejected = (state, action) => {
+  if (action.payload?.msg === 'Access denied') {
+    state.status = 'noperm'
+  } else {
+    state.status = 'error'
+  }
 }
 
 const usersSlice = createSlice({
