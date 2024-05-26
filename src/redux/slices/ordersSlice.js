@@ -2,7 +2,7 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 
 import InstallsAdminService from 'src/services/InstallsAdminService'
 
-const { getOrderHistory } = new InstallsAdminService()
+const { getOrderHistory, stopOrder, cancelOrder } = new InstallsAdminService()
 
 export const fetchOrders = createAsyncThunk('orders/fetchOrders', async (page, thunkAPI) => {
   try {
@@ -13,10 +13,29 @@ export const fetchOrders = createAsyncThunk('orders/fetchOrders', async (page, t
   }
 })
 
-// export const changePassword = createAsyncThunk('users/changePassword', async (userData) => {
-//   const response = await changeUserPassword(userData)
-//   return response
-// })
+export const fetchStopOrder = createAsyncThunk(
+  'orders/fetchStopOrder',
+  async (orderData, thunkAPI) => {
+    try {
+      const response = await stopOrder(orderData)
+      return response
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.response.data)
+    }
+  },
+)
+
+export const fetchCancelOrder = createAsyncThunk(
+  'orders/fetchCencelOrder',
+  async (orderData, thunkAPI) => {
+    try {
+      const response = await cancelOrder(orderData)
+      return response
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.response.data)
+    }
+  },
+)
 
 // export const changeBalance = createAsyncThunk('users/changeBalance', async (userData) => {
 //   const response = await changeUserBalance(userData)
@@ -69,12 +88,22 @@ const ordersSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(fetchOrders.fulfilled, (state, action) => {
-        onFullfilled(state, action)
+        onFullfilled(state)
         setOrders(state, action)
         state.pagesCount = action.payload.page_count
       })
       .addCase(fetchOrders.pending, onPending)
       .addCase(fetchOrders.rejected, onRejected)
+      .addCase(fetchStopOrder.fulfilled, (state) => {
+        onFullfilled(state)
+      })
+      .addCase(fetchStopOrder.pending, onPending)
+      .addCase(fetchStopOrder.rejected, onRejected)
+      .addCase(fetchCancelOrder.fulfilled, (state) => {
+        onFullfilled(state)
+      })
+      .addCase(fetchCancelOrder.pending, onPending)
+      .addCase(fetchCancelOrder.rejected, onRejected)
   },
 })
 

@@ -56,7 +56,7 @@ const App = () => {
           </div>
         }
       >
-        <Toaster />
+        <Toaster position="top-right" />
         {loading}
         <Routes>
           <Route exact path="/404" name="Page 404" element={<Page404 />} />

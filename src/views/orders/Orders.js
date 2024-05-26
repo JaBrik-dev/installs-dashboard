@@ -20,9 +20,16 @@ import {
   CTableRow,
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
-import { cilTrash, cilPencil, cilMediaPause, cilMediaPlay, cilFile } from '@coreui/icons'
+import {
+  cilTrash,
+  cilPencil,
+  cilMediaPause,
+  cilMediaPlay,
+  cilFile,
+  cilMediaStop,
+} from '@coreui/icons'
 import { useDispatch, useSelector } from 'react-redux'
-import { fetchOrders } from 'src/redux/slices/ordersSlice'
+import { fetchCancelOrder, fetchOrders, fetchStopOrder } from 'src/redux/slices/ordersSlice'
 import ChangeFileModal from 'src/components/changeFileModal/ChangeFileModal'
 import WaitingSpinner from 'src/components/waitingSpinner/WaitingSpinner'
 import ErrorAlert from 'src/components/errorAlert/ErrorAlert'
@@ -138,6 +145,32 @@ const fileCheckStatusMsg = {
 }
 
 const Content = ({ items, handleModalOpen }) => {
+  const dispatch = useDispatch()
+
+  const cancelOrder = (id) => {
+    const sendData = {
+      order_id: id,
+    }
+
+    dispatch(fetchCancelOrder(sendData))
+  }
+
+  const stopOrder = (id) => {
+    const sendData = {
+      order_id: id,
+    }
+
+    dispatch(fetchStopOrder(sendData))
+  }
+
+  const toggleOrder = (id, isRunning) => {
+    if (isRunning) {
+      stopOrder(id)
+    } else {
+      console.log('start order')
+    }
+  }
+
   return (
     <>
       {items.length ? (
@@ -159,15 +192,18 @@ const Content = ({ items, handleModalOpen }) => {
               <CDropdown as="div" variant="btn-group">
                 <CDropdownToggle color="dark">Действие</CDropdownToggle>
                 <CDropdownMenu>
-                  <CDropdownItem as="button">
+                  <CDropdownItem
+                    onClick={() => toggleOrder(item.order_id, item.isRunning)}
+                    as="button"
+                  >
                     <CIcon icon={item.order_status === 'running' ? cilMediaPause : cilMediaPlay} />{' '}
                     {item.isRunning ? 'Поставить на паузу' : 'Возобновить'}
                   </CDropdownItem>
                   <CDropdownItem onClick={() => handleModalOpen(item.order_id)} as="button">
                     <CIcon icon={cilFile} /> Изменить файл
                   </CDropdownItem>
-                  <CDropdownItem as="button">
-                    <CIcon icon={cilTrash} /> Удалить
+                  <CDropdownItem onClick={() => cancelOrder(item.order_id)} as="button">
+                    <CIcon icon={cilMediaStop} /> Отменить
                   </CDropdownItem>
                 </CDropdownMenu>
               </CDropdown>

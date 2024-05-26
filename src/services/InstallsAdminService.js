@@ -111,8 +111,23 @@ class InstallsAdminService {
     return response
   }
 
+  stopOrder = async (data) => {
+    const response = await this._api.put(`/put/stopOrder`, data)
+    return response.data
+  }
+
+  cancelOrder = async (data) => {
+    const response = await this._api.put(`/put/cancelOrder`, data)
+    return response.data
+  }
+
   uploadFile = async (file) => {
     const response = await this._api.post('/post/uploadFile', file)
+    return response.data
+  }
+
+  updateWallet = async (data) => {
+    const response = await this._api.post('/post/updateWallet', data)
     return response.data
   }
 }

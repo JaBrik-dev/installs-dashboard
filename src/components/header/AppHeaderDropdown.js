@@ -23,6 +23,7 @@ import {
 import CIcon from '@coreui/icons-react'
 
 import avatar8 from '../../assets/images/avatars/2.jpg'
+import reloadAndClearLocalStorage from 'src/utils/reloadAndClearLocalStorage'
 
 const AppHeaderDropdown = () => {
   return (
@@ -84,7 +85,7 @@ const AppHeaderDropdown = () => {
           </CBadge>
         </CDropdownItem>
         <CDropdownDivider /> */}
-        <CDropdownItem href="#">
+        <CDropdownItem as="button" onClick={reloadAndClearLocalStorage}>
           <CIcon icon={cilLockLocked} className="me-2" />
           Logout
         </CDropdownItem>
