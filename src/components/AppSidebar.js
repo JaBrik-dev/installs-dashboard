@@ -1,16 +1,15 @@
 import React from 'react'
+
 import { useSelector, useDispatch } from 'react-redux'
+import { set } from 'src/redux/slices/themeSlice'
 
 import { CCloseButton, CSidebar, CSidebarBrand, CSidebarHeader } from '@coreui/react'
-import CIcon from '@coreui/icons-react'
 
 import { AppSidebarNav } from './AppSidebarNav'
 
-import { logo } from 'src/assets/brand/logo'
-import { sygnet } from 'src/assets/brand/sygnet'
-
 // sidebar nav config
 import navigation from '../_nav'
+import Logo from './logo/Logo'
 
 const AppSidebar = () => {
   const dispatch = useDispatch()
@@ -24,18 +23,17 @@ const AppSidebar = () => {
       unfoldable={sidebarUnfoldable}
       visible={sidebarShow}
       onVisibleChange={(visible) => {
-        dispatch({ type: 'set', sidebarShow: visible })
+        dispatch(set({ sidebarShow: visible }))
       }}
     >
       <CSidebarHeader className="border-bottom">
-        <CSidebarBrand to="/">
-          <CIcon customClassName="sidebar-brand-full" icon={logo} height={32} />
-          <CIcon customClassName="sidebar-brand-narrow" icon={sygnet} height={32} />
+        <CSidebarBrand to="#">
+          <Logo />
         </CSidebarBrand>
         <CCloseButton
           className="d-lg-none"
           dark
-          onClick={() => dispatch({ type: 'set', sidebarShow: false })}
+          onClick={() => dispatch(set({ sidebarShow: false }))}
         />
       </CSidebarHeader>
       <AppSidebarNav items={navigation} />
