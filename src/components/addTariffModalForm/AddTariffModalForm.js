@@ -52,6 +52,12 @@ const fields = [
     type: 'select',
     options: [],
   },
+  {
+    label: 'Разрешить отмену заказа',
+    key: 'cancelable',
+    type: 'checkbox',
+    value: false,
+  },
 ]
 
 const AddTariffModalForm = ({ isOpen, handleClose, tariffId }) => {

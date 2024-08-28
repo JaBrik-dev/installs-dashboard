@@ -2,7 +2,8 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 
 import InstallsAdminService from 'src/services/InstallsAdminService'
 
-const { getOrderHistory, stopOrder, cancelOrder } = new InstallsAdminService()
+const { getOrderHistory, stopOrder, startOrder, cancelOrder, changeOrderFile } =
+  new InstallsAdminService()
 
 export const fetchOrders = createAsyncThunk('orders/fetchOrders', async (page, thunkAPI) => {
   try {
@@ -25,6 +26,18 @@ export const fetchStopOrder = createAsyncThunk(
   },
 )
 
+export const fetchStartOrder = createAsyncThunk(
+  'orders/fetchStartOrder',
+  async (orderData, thunkAPI) => {
+    try {
+      const response = await startOrder(orderData)
+      return response
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.response.data)
+    }
+  },
+)
+
 export const fetchCancelOrder = createAsyncThunk(
   'orders/fetchCencelOrder',
   async (orderData, thunkAPI) => {
@@ -37,10 +50,13 @@ export const fetchCancelOrder = createAsyncThunk(
   },
 )
 
-// export const changeBalance = createAsyncThunk('users/changeBalance', async (userData) => {
-//   const response = await changeUserBalance(userData)
-//   return response
-// })
+export const fetchChangeOrderFile = createAsyncThunk(
+  'orders/fetchChangeFile',
+  async (orderData) => {
+    const response = changeOrderFile(orderData)
+    return response
+  },
+)
 
 const initialState = {
   orders: [],
@@ -99,11 +115,21 @@ const ordersSlice = createSlice({
       })
       .addCase(fetchStopOrder.pending, onPending)
       .addCase(fetchStopOrder.rejected, onRejected)
+      .addCase(fetchStartOrder.fulfilled, (state) => {
+        onFullfilled(state)
+      })
+      .addCase(fetchStartOrder.pending, onPending)
+      .addCase(fetchStartOrder.rejected, onRejected)
       .addCase(fetchCancelOrder.fulfilled, (state) => {
         onFullfilled(state)
       })
       .addCase(fetchCancelOrder.pending, onPending)
       .addCase(fetchCancelOrder.rejected, onRejected)
+      .addCase(fetchChangeOrderFile.fulfilled, (state) => {
+        onFullfilled(state)
+      })
+      .addCase(fetchChangeOrderFile.pending, onPending)
+      .addCase(fetchChangeOrderFile.rejected, onRejected)
   },
 })
 

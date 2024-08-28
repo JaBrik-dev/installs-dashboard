@@ -2,7 +2,7 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 
 import InstallsAdminService from 'src/services/InstallsAdminService'
 
-const { getPromotions, updatePromotion, addPromotion } = new InstallsAdminService()
+const { getPromotions, updatePromotion, addPromotion, deletePromotion } = new InstallsAdminService()
 
 export const fetchPromotions = createAsyncThunk('promotions/getPromotions', async () => {
   const response = await getPromotions()
@@ -21,6 +21,14 @@ export const updatePromotionById = createAsyncThunk(
   'promotions/updatePromotion',
   async (promotionData) => {
     const response = await updatePromotion(promotionData)
+    return response
+  },
+)
+
+export const removePromotion = createAsyncThunk(
+  'promotions/deletePromotion',
+  async (promotionData) => {
+    const response = await deletePromotion(promotionData)
     return response
   },
 )
@@ -57,6 +65,9 @@ const promotionsSlice = createSlice({
       .addCase(updatePromotionById.fulfilled, onFullfilled)
       .addCase(updatePromotionById.pending, onPending)
       .addCase(updatePromotionById.rejected, onRejected)
+      .addCase(removePromotion.fulfilled, onFullfilled)
+      .addCase(removePromotion.pending, onPending)
+      .addCase(removePromotion.rejected, onRejected)
   },
 })
 

@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 
 import { useSelector, useDispatch } from 'react-redux'
 
-import { fetchAdmins } from 'src/redux/slices/adminsSlice'
+import { fetchAdmins, removeAdmin } from 'src/redux/slices/adminsSlice'
 
 import {
   CButton,
@@ -29,6 +29,7 @@ import { cilTrash, cilPencil } from '@coreui/icons'
 import AddAdminModalForm from 'src/components/addAdminModalForm/AddAdminModalForm'
 import WaitingSpinner from 'src/components/waitingSpinner/WaitingSpinner'
 import ErrorAlert from 'src/components/errorAlert/ErrorAlert'
+import toast from 'react-hot-toast'
 
 const Users = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
@@ -96,6 +97,16 @@ const Users = () => {
 }
 
 const Table = ({ items, handleOpenModal }) => {
+  const dispatch = useDispatch()
+
+  const deleteUser = (login) => {
+    toast.promise(dispatch(removeAdmin(login)).unwrap(), {
+      loading: 'Загрузка..',
+      error: 'Произошла ошибка при удалении админа',
+      success: 'Админ удален успешно',
+    })
+  }
+
   return (
     <>
       {items.length ? (
@@ -115,7 +126,7 @@ const Table = ({ items, handleOpenModal }) => {
                   <CDropdownItem onClick={() => handleOpenModal(item.login)} as="button">
                     <CIcon icon={cilPencil} /> Изменить данные
                   </CDropdownItem>
-                  <CDropdownItem as="button">
+                  <CDropdownItem onClick={() => deleteUser(item.login)} as="button">
                     <CIcon icon={cilTrash} /> Удалить
                   </CDropdownItem>
                 </CDropdownMenu>

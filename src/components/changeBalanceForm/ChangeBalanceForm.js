@@ -27,7 +27,10 @@ const ChangeBalanceModal = ({ isOpen, userLogin, handleClose }) => {
     setStatus('idle')
   }, [userLogin])
 
-  const view = status === 'idle' ? <View userLogin={userLogin} balance={balance} /> : null
+  const view =
+    status === 'idle' ? (
+      <View handleClose={handleClose} userLogin={userLogin} balance={balance} />
+    ) : null
 
   const loading =
     status === 'loading' ? (
@@ -42,13 +45,14 @@ const ChangeBalanceModal = ({ isOpen, userLogin, handleClose }) => {
   )
 }
 
-const View = ({ balance, userLogin }) => {
+const View = ({ balance, handleClose, userLogin }) => {
   const dispatch = useDispatch()
 
   const onSubmit = (values) => {
     const sendData = { ...values, login: userLogin }
 
     dispatch(changeBalance(sendData))
+    handleClose()
   }
 
   return (
@@ -62,6 +66,7 @@ const View = ({ balance, userLogin }) => {
 View.propTypes = {
   balance: PropTypes.number,
   userLogin: PropTypes.string,
+  handleClose: PropTypes.func,
 }
 
 ChangeBalanceModal.propTypes = {

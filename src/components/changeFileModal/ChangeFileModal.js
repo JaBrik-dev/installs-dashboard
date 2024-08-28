@@ -9,6 +9,8 @@ import UniversalForm from '../universalForm/UniversalForm'
 import roles from 'src/config/roles.config'
 import { manageAdmin } from 'src/redux/slices/adminsSlice'
 import onUploadFile from 'src/utils/formikOnFileChange'
+import { fetchChangeOrderFile } from 'src/redux/slices/ordersSlice'
+import toast from 'react-hot-toast'
 
 const fields = [
   {
@@ -24,10 +26,18 @@ const ChangeFileModal = ({ isOpen, currOrderId, handleClose }) => {
 
   const onCreateAdmin = async (values) => {
     if (currOrderId) {
-      console.log(values.file)
-      // const file = await onUploadFile(values.file[0])
+      const sendData = {
+        order_id: currOrderId,
+        file: values.file,
+      }
 
-      // console.log(file)
+      const promise = dispatch(fetchChangeOrderFile(sendData)).unwrap()
+
+      toast.promise(promise, {
+        loading: 'Изменение файла..',
+        error: 'Произошла ошибка при изменении файла',
+        success: 'Файл успешно изменён',
+      })
     }
 
     handleClose()

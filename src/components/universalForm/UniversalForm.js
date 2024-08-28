@@ -16,6 +16,7 @@ import {
   CFormInput,
   CFormFeedback,
   CFormTextarea,
+  CFormCheck,
 } from '@coreui/react'
 import formikOnFileChange from 'src/utils/formikOnFileChange'
 
@@ -39,6 +40,9 @@ const UniversalForm = ({ formFields, onSubmit }) => {
         break
       case 'date':
         schema = Yup.date().required(errMsg).typeError('Должно быть датой.')
+        break
+      case 'check':
+        schema = Yup.bool()
         break
       default:
         schema = Yup.string().required(errMsg).typeError('Должно быть строкой.')
@@ -87,6 +91,20 @@ const UniversalForm = ({ formFields, onSubmit }) => {
                         onBlur={handleBlur}
                         invalid={touched[key] && !!errors[key]}
                         valid={!errors[key] && touched[key]}
+                        rows={5}
+                      />
+                    )
+                    break
+                  case 'checkbox':
+                    input = (
+                      <CFormCheck
+                        disabled={disabled}
+                        id={key}
+                        name={key}
+                        label={label}
+                        type={type}
+                        checked={values[key]}
+                        onChange={handleChange}
                         rows={5}
                       />
                     )
@@ -182,7 +200,7 @@ UniversalForm.propTypes = {
     PropTypes.shape({
       label: PropTypes.string,
       key: PropTypes.string,
-      value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+      value: PropTypes.oneOfType([PropTypes.string, PropTypes.number, PropTypes.bool]),
       type: PropTypes.string,
       options: PropTypes.arrayOf(
         PropTypes.shape({

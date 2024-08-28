@@ -24,9 +24,10 @@ import {
 import CIcon from '@coreui/icons-react'
 import { cilTrash, cilPencil } from '@coreui/icons'
 import AddNewsModalForm from 'src/components/addNewsModalForm/AddNewsModalForm'
-import { fetchNews } from 'src/redux/slices/newsSlice'
+import { fetchNews, removeNews } from 'src/redux/slices/newsSlice'
 import WaitingSpinner from 'src/components/waitingSpinner/WaitingSpinner'
 import ErrorAlert from 'src/components/errorAlert/ErrorAlert'
+import toast from 'react-hot-toast'
 
 const News = () => {
   const [isAddNewsModalOpen, setIsAddNewsModalOpen] = useState(false)
@@ -95,6 +96,18 @@ const News = () => {
 }
 
 const Content = ({ items, handleModalOpen }) => {
+  const dispatch = useDispatch()
+
+  const onDeleteNews = (id) => {
+    const sendData = { id }
+
+    toast.promise(dispatch(removeNews(sendData)).unwrap(), {
+      loading: 'Загрузка..',
+      error: 'Произошла ошибка при удалении новости',
+      success: 'Новость удалена успешно',
+    })
+  }
+
   return (
     <>
       {items.length ? (
@@ -110,7 +123,7 @@ const Content = ({ items, handleModalOpen }) => {
                   <CDropdownItem onClick={() => handleModalOpen(item.id)} as="button">
                     <CIcon icon={cilPencil} /> Изменить новость
                   </CDropdownItem>
-                  <CDropdownItem as="button">
+                  <CDropdownItem onClick={() => onDeleteNews(item.id)} as="button">
                     <CIcon icon={cilTrash} /> Удалить
                   </CDropdownItem>
                 </CDropdownMenu>

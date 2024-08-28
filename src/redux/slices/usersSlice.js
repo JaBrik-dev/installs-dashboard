@@ -2,7 +2,7 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 
 import InstallsAdminService from 'src/services/InstallsAdminService'
 
-const { getUsers, changeUserPassword, changeUserBalance } = new InstallsAdminService()
+const { getUsers, changeUserPassword, changeUserBalance, deleteUser } = new InstallsAdminService()
 
 export const fetchUsers = createAsyncThunk('users/fetchUsers', async (page, thunkAPI) => {
   try {
@@ -23,6 +23,11 @@ export const changeBalance = createAsyncThunk('users/changeBalance', async (user
   return response
 })
 
+export const removeUser = createAsyncThunk('users/removeUser', async ({ login, currPage }) => {
+  const response = await deleteUser(login, currPage)
+  return response
+})
+
 const initialState = {
   users: [],
   status: 'idle',
@@ -35,7 +40,9 @@ const onFullfilled = (state) => {
 }
 
 const setUsers = (state, action) => {
+  console.log(action.payload)
   state.users = action.payload.users_list
+  state.pagesCount = action.payload.page_count
 }
 
 const onPending = (state) => {
@@ -71,10 +78,15 @@ const usersSlice = createSlice({
       .addCase(fetchUsers.fulfilled, (state, action) => {
         onFullfilled(state, action)
         setUsers(state, action)
-        state.pagesCount = action.payload.page_count
       })
       .addCase(fetchUsers.pending, onPending)
       .addCase(fetchUsers.rejected, onRejected)
+      .addCase(removeUser.fulfilled, (state, action) => {
+        onFullfilled(state, action)
+        setUsers(state, action)
+      })
+      .addCase(removeUser.pending, onPending)
+      .addCase(removeUser.rejected, onRejected)
       .addCase(changePassword.fulfilled, onFullfilled)
       .addCase(changePassword.pending, onPending)
       .addCase(changePassword.rejected, onRejected)

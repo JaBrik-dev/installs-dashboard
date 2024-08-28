@@ -25,9 +25,10 @@ import {
 import CIcon from '@coreui/icons-react'
 import { cilTrash, cilPencil } from '@coreui/icons'
 import AddTariffModalForm from 'src/components/addTariffModalForm/AddTariffModalForm'
-import { fetchTariffs } from 'src/redux/slices/tariffsSlice'
+import { fetchTariffs, removeTariff } from 'src/redux/slices/tariffsSlice'
 import WaitingSpinner from 'src/components/waitingSpinner/WaitingSpinner'
 import ErrorAlert from 'src/components/errorAlert/ErrorAlert'
+import toast from 'react-hot-toast'
 
 const Tariffs = () => {
   const [isAddTariffModalOpen, setIsAddTariffModalOpen] = useState(false)
@@ -99,6 +100,20 @@ const Tariffs = () => {
 }
 
 const Table = ({ items, handleOpenTariffModal }) => {
+  const dispatch = useDispatch()
+
+  const deleteTariff = (id) => {
+    const sendData = {
+      id,
+    }
+
+    toast.promise(dispatch(removeTariff(sendData)).unwrap(), {
+      loading: 'Загрузка..',
+      error: 'Произошла ошибка при удалении тарифа',
+      success: 'Тариф удален успешно',
+    })
+  }
+
   return (
     <>
       {items.length ? (
@@ -118,7 +133,7 @@ const Table = ({ items, handleOpenTariffModal }) => {
                   <CDropdownItem onClick={() => handleOpenTariffModal(item.id)} as="button">
                     <CIcon icon={cilPencil} /> Изменить тариф
                   </CDropdownItem>
-                  <CDropdownItem as="button">
+                  <CDropdownItem onClick={() => deleteTariff(item.id)} as="button">
                     <CIcon icon={cilTrash} /> Удалить
                   </CDropdownItem>
                 </CDropdownMenu>

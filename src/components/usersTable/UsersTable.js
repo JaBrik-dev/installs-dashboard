@@ -2,7 +2,13 @@ import PropTypes from 'prop-types'
 
 import React, { useEffect, useState } from 'react'
 
-import { fetchUsers, nextUserPage, prevUserPage, setUserPage } from 'src/redux/slices/usersSlice'
+import {
+  fetchUsers,
+  nextUserPage,
+  prevUserPage,
+  removeUser,
+  setUserPage,
+} from 'src/redux/slices/usersSlice'
 
 import { useSelector, useDispatch } from 'react-redux'
 
@@ -31,6 +37,7 @@ import ChangeBalanceModal from '../changeBalanceForm/ChangeBalanceForm'
 import ChangeUserPasswordForm from '../changeUserPasswordModalForm/ChangeUserPasswordModalForm'
 import WaitingSpinner from '../waitingSpinner/WaitingSpinner'
 import ErrorAlert from '../errorAlert/ErrorAlert'
+import toast from 'react-hot-toast'
 
 const UsersTable = () => {
   const [isChangeBalanceModalOpen, setIsChangeBalanceModalOpen] = useState(false)
@@ -153,6 +160,8 @@ const UsersTable = () => {
 }
 
 const TableContent = ({ items, handleOpenBalanceModal, handleOpenPasswordModal }) => {
+  const { currPage } = useSelector((state) => state.users)
+
   const openModal = (modalName, login) => {
     switch (modalName) {
       case 'balance':
@@ -164,6 +173,16 @@ const TableContent = ({ items, handleOpenBalanceModal, handleOpenPasswordModal }
       default:
         break
     }
+  }
+
+  const dispatch = useDispatch()
+
+  const deleteUser = (login) => {
+    toast.promise(dispatch(removeUser({ login, currPage })).unwrap(), {
+      loading: 'Загрузка..',
+      error: 'Произошла ошибка при удалении админа',
+      success: 'Админ удален успешно',
+    })
   }
 
   return (
@@ -191,7 +210,7 @@ const TableContent = ({ items, handleOpenBalanceModal, handleOpenPasswordModal }
                   <CDropdownItem onClick={() => openModal('password', item.login)} as="button">
                     <CIcon icon={cilHttps} /> Изменить пароль
                   </CDropdownItem>
-                  <CDropdownItem as="button">
+                  <CDropdownItem onClick={() => deleteUser(item.login)} as="button">
                     <CIcon icon={cilTrash} /> Удалить
                   </CDropdownItem>
                 </CDropdownMenu>

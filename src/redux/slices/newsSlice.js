@@ -2,7 +2,7 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 
 import InstallsAdminService from 'src/services/InstallsAdminService'
 
-const { getNews, addNews, updateNews } = new InstallsAdminService()
+const { getNews, addNews, updateNews, deleteNews } = new InstallsAdminService()
 
 export const fetchNews = createAsyncThunk('news/getNews', async () => {
   const response = await getNews()
@@ -16,6 +16,11 @@ export const createNews = createAsyncThunk('news/addNews', async (newsData) => {
 
 export const updateNewsById = createAsyncThunk('news/updateNews', async (newsData) => {
   const response = await updateNews(newsData)
+  return response
+})
+
+export const removeNews = createAsyncThunk('news/removeNews', async (newsData) => {
+  const response = await deleteNews(newsData)
   return response
 })
 
@@ -51,6 +56,9 @@ const newsSlice = createSlice({
       .addCase(updateNewsById.fulfilled, onFullfilled)
       .addCase(updateNewsById.pending, onPending)
       .addCase(updateNewsById.rejected, onRejected)
+      .addCase(removeNews.fulfilled, onFullfilled)
+      .addCase(removeNews.pending, onPending)
+      .addCase(removeNews.rejected, onRejected)
   },
 })
 

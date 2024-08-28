@@ -1,5 +1,6 @@
 import React from 'react'
 import MasterWallet from './views/masterWallet/MasterWallet'
+import Contacts from './views/contacts/Contacts'
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 const Colors = React.lazy(() => import('./views/theme/colors/Colors'))
@@ -112,6 +113,7 @@ const routes = [
   { path: '/notifications/toasts', name: 'Toasts', element: Toasts },
   { path: '/users', name: 'Users', element: Users, permissionNum: 3 },
   { path: '/tariffs', name: 'Tariffs', element: Tariffs, permissionNum: 2 },
+  { path: '/contacts', name: 'Contacts', element: Contacts, permissionNum: 2 },
   { path: '/orders', name: 'Orders', element: Orders, permissionNum: 2 },
   { path: '/news', name: 'News', element: News, permissionNum: 2 },
   { path: '/promotions', name: 'Promotions', element: Promotions, permissionNum: 2 },

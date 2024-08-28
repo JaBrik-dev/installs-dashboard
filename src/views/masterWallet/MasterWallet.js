@@ -1,6 +1,8 @@
 import { CCard, CCardBody, CCol, CContainer, CRow } from '@coreui/react'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
+import ErrorAlert from 'src/components/errorAlert/ErrorAlert'
+import StatWaitingSpinner from 'src/components/statWaitingSpinner/StatWaitingSpinner'
 
 import UniversalForm from 'src/components/universalForm/UniversalForm'
 import InstallsAdminService from 'src/services/InstallsAdminService'
@@ -32,7 +34,8 @@ const fields = [
   },
 ]
 
-const { updateWallet } = new InstallsAdminService()
+const { updateWallet, updateRulesOfUse, getRulesOfUse, getWalletAddress } =
+  new InstallsAdminService()
 
 const coinInfoObj = {
   btc: {
@@ -60,7 +63,44 @@ const updateCoinWallet = (coin, address) => {
   return updateWallet(data)
 }
 
+const getData = async (target, index) => {
+  const coinInfo = coinInfoObj[target]
+
+  if (coinInfo) {
+    return getWalletAddress(coinInfo.coin, coinInfo.network ?? '').then((data) => {
+      fields[index].value = data.wallet
+    })
+  } else {
+    return getRulesOfUse().then((data) => {
+      fields[index].value = data
+    })
+  }
+}
+
+const setValues = async (setStatus) => {
+  setStatus('loading')
+
+  const promises = []
+
+  fields.forEach(({ key }, index) => {
+    promises.push(getData(key, index))
+  })
+
+  return Promise.all(promises)
+    .then(() => setStatus('idle'))
+    .catch(() => setStatus('error'))
+}
+
 const MasterWallet = () => {
+  const [status, setStatus] = useState('idle')
+  const [inputs, setInputs] = useState([])
+
+  useEffect(() => {
+    setValues(setStatus).then(() => {
+      setInputs(fields)
+    })
+  }, [])
+
   const onSubmit = (values) => {
     const promises = []
 
@@ -71,6 +111,8 @@ const MasterWallet = () => {
         console.log('updateRules')
       }
     }
+
+    promises.push(updateRulesOfUse({ content: values.rules }))
 
     toast.promise(
       Promise.all(promises),
@@ -91,6 +133,13 @@ const MasterWallet = () => {
     )
   }
 
+  const loading = status === 'loading' ? <StatWaitingSpinner /> : null
+
+  const content =
+    status === 'idle' ? <UniversalForm formFields={inputs} onSubmit={onSubmit} /> : null
+
+  const error = status === 'error' ? <ErrorAlert /> : null
+
   return (
     <>
       <CRow>
@@ -98,7 +147,9 @@ const MasterWallet = () => {
           <CCard className="mb-4">
             <CCardBody>
               <CContainer xl>
-                <UniversalForm formFields={fields} onSubmit={onSubmit} />
+                {content}
+                {loading}
+                {error}
               </CContainer>
             </CCardBody>
           </CCard>

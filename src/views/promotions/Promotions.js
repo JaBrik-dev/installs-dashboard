@@ -25,8 +25,9 @@ import {
 import CIcon from '@coreui/icons-react'
 import { cilTrash, cilPencil } from '@coreui/icons'
 import AddPromotionModalForm from 'src/components/addPromotionModalForm/AddPromotionModalForm'
-import { fetchPromotions } from 'src/redux/slices/promotionsSlice'
+import { fetchPromotions, removePromotion } from 'src/redux/slices/promotionsSlice'
 import WaitingSpinner from 'src/components/waitingSpinner/WaitingSpinner'
+import toast from 'react-hot-toast'
 
 const Promotions = () => {
   const [isAddPromotionModalOpen, setIsAddPromotionModalOpen] = useState(false)
@@ -99,6 +100,18 @@ const Promotions = () => {
 }
 
 const Table = ({ items, handleOpenPromotionModal }) => {
+  const dispatch = useDispatch()
+
+  const onDeletePromotion = (id) => {
+    const sendData = { id }
+
+    toast.promise(dispatch(removePromotion(sendData)).unwrap(), {
+      loading: 'Загрузка..',
+      error: 'Произошла ошибка при удалении акции',
+      success: 'Акция удалена успешно',
+    })
+  }
+
   return (
     <>
       {items.length ? (
@@ -118,7 +131,7 @@ const Table = ({ items, handleOpenPromotionModal }) => {
                   <CDropdownItem onClick={() => handleOpenPromotionModal(item.id)} as="button">
                     <CIcon icon={cilPencil} /> Изменить акцию
                   </CDropdownItem>
-                  <CDropdownItem as="button">
+                  <CDropdownItem onClick={() => onDeletePromotion(item.id)} as="button">
                     <CIcon icon={cilTrash} /> Удалить
                   </CDropdownItem>
                 </CDropdownMenu>

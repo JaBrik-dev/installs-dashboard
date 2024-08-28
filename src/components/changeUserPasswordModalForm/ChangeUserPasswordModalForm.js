@@ -8,6 +8,7 @@ import { changePassword } from 'src/redux/slices/usersSlice'
 
 import ModalWindow from '../modalWindow/ModalWindow'
 import UniversalForm from '../universalForm/UniversalForm'
+import toast from 'react-hot-toast'
 
 const fields = [
   {
@@ -24,7 +25,15 @@ const ChangeUserPasswordForm = ({ isOpen, userLogin, handleClose }) => {
   const onSubmit = (values) => {
     const sendData = { ...values, login: userLogin }
 
-    dispatch(changePassword(sendData))
+    const promise = dispatch(changePassword(sendData)).unwrap()
+
+    toast.promise(promise, {
+      loading: 'Изменение пароля..',
+      error: 'Произошла ошибка при изменении пароля',
+      success: 'Пароль успешно изменён',
+    })
+
+    handleClose()
   }
 
   return (

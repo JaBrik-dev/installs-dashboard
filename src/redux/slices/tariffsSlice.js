@@ -2,7 +2,7 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
 
 import InstallsAdminService from 'src/services/InstallsAdminService'
 
-const { getTariffs, addTariff, updateTariff } = new InstallsAdminService()
+const { getTariffs, addTariff, updateTariff, deleteTariff } = new InstallsAdminService()
 
 export const fetchTariffs = createAsyncThunk('tariffs/getTariffs', async () => {
   const response = await getTariffs()
@@ -16,6 +16,11 @@ export const addNewTariff = createAsyncThunk('tariffs/addTariff', async (tariffD
 
 export const updateTariffById = createAsyncThunk('tariffs/updateTariff', async (tariffData) => {
   const response = await updateTariff(tariffData)
+  return response
+})
+
+export const removeTariff = createAsyncThunk('tariffs/removeTariff', async (tariffData) => {
+  const response = await deleteTariff(tariffData)
   return response
 })
 
@@ -51,6 +56,9 @@ const themeSlice = createSlice({
       .addCase(updateTariffById.fulfilled, onFullfilled)
       .addCase(updateTariffById.pending, onPending)
       .addCase(updateTariffById.rejected, onRejected)
+      .addCase(removeTariff.fulfilled, onFullfilled)
+      .addCase(removeTariff.pending, onPending)
+      .addCase(removeTariff.rejected, onRejected)
   },
 })
 
